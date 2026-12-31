@@ -6,9 +6,11 @@ Run **Prime Q6** locally for text tasks in the terminal or in [oMLX chat](#optio
 
 ## Pinned installation
 
+**[Copy the complete installation commands from the v3.1 Prime Q6 prerelease](https://github.com/ukint-vs/inkling-mini-unbound-mlx/releases/tag/v3.1-prime-q6-docs)** · **[Hugging Face adapter](https://huggingface.co/ukint-vs/Inkling-2-Mini-Unbound-v3.1-ExpertQ6-MLX)**
+
 Use native Apple Silicon, macOS 15 or newer, Python 3.12 and Git. Set `PYTHON` to a native 3.12 executable if needed. Plan for just under 6 GB of model files **plus** the environment, downloads and caches. This is not a RAM estimate. On a 36 GB M4 Max, peak sampled Q6 process footprint at 64K was 24.51 GB with DSpark and 18.55 GB in serial mode. Start short and monitor memory pressure.
 
-For a published build, start with **Pinned installation** in the release notes. Check out the specified companion commit and take `HUB_REV`, `MANIFEST` and `WEIGHTS` from that same release. Do not guess a revision or use a moving branch. If you already have the adapter, see the offline option below. In a fresh companion checkout:
+The prerelease’s **Pinned installation** block sets `HUB_REV`, `MANIFEST` and `WEIGHTS` and checks out the matching companion commit. Keep those pins together. If you already have that checkout and those variables set, the download steps are:
 
 ```bash
 bash inkling.sh setup
@@ -72,6 +74,8 @@ Shin Megami Boson supplied LookAtMyQuant, the packed base, drafter and empirical
 
 ## Reproduce the comparisons
 
-The [M4 Max protocol](local/MEASUREMENTS.md) and [stochastic shortlist experiment](local/SHORTLIST.md) use fixed prompts and fresh caches. In a **separate clean checkout**, before research setup, run `git apply local/measured.patch` to restore the measured CLI, its tests and the earlier sampler patch. The release fixes CLI validation, first-answer selection, out-of-range cache keys and invalid empirical sampling parameters. The primary screen used only the expert patch; the separate sampler experiment used both patches. Neither measured the oMLX bridge. Direct dependencies are pinned, not all transitive builds. Results are specific to the 36 GB M4 Max.
+In a **separate clean checkout**, run `git apply local/measured.patch` once before research setup. It restores the measured CLI, its tests, the earlier sampler patch and the original Q8 build metadata. The release fixes CLI validation, first-answer selection, out-of-range cache keys and invalid empirical sampling parameters.
+
+The [M4 Max screen](local/MEASUREMENTS.md) used only the expert patch. The [short-prompt DSpark vs serial run](RESULTS.md#reproduce-the-short-prompt-run) and [stochastic shortlist experiment](local/SHORTLIST.md) used both patches. All used fresh caches. None measured the oMLX bridge. Direct dependencies are pinned, not all transitive builds. Results are specific to the 36 GB M4 Max.
 
 For a short local test after consumer setup, use `.venv/bin/python -m pip install pytest==9.2.0 psutil==7.2.2 pyarrow==25.0.1` and `PYTHONPATH=work/runtime:lab .venv/bin/python -m pytest -q tests/test_consumer.py tests/test_omlx.py work/runtime/runtime_mlx/test_inkling_sampling_shortlist.py`. No model generation is required. For a rebuild, start with neither `work/q6` nor `work/candidate`; stale intermediate factors are never reused.

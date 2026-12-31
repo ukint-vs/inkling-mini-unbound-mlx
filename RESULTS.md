@@ -32,7 +32,7 @@ Q6 softened profanity in the same translation twice, made a technical error and 
 
 ## Choosing a generation mode
 
-In a **separate short-prompt run**, one English writing prompt (53 input tokens, 128 generated tokens, three seeds) took a median 3.61 s with default DSpark versus 4.51 s in serial mode on warm Prime Q6. Median decode rates were 37.58 versus 29.69 tokens/s. One prompt cannot identify a crossover length.
+In a [separate short-prompt run](#reproduce-the-short-prompt-run), one English writing prompt (53 input tokens, 128 generated tokens, three seeds) took a median 3.61 s with default DSpark versus 4.51 s in serial mode on warm Prime Q6. Median decode rates were 37.58 versus 29.69 tokens/s. One prompt cannot identify a crossover length.
 
 On the six matched long Q6 timing requests below, serial decoded faster in six and finished faster in five. At 64K, serial reduced peak sampled footprint by 5.96 GB. The v2.1-only build was smaller and faster than Prime Q6 at 64K, and Q8 had similar timing to Q6. Choose Q6 to keep both updates compact, not for a proven quality or speed win. These are runtime measurements, not oMLX chat latencies.
 
@@ -167,3 +167,64 @@ Six prompts × three seeds (41, 43, 47) × three proposal heads × two lengths g
 | 64K | 1.028× | 1.009× | 1.66 |
 
 Both prompt-resampled 95% decode intervals crossed 1. With only two prompts per language or code group, keep this opt-in. In a separate 120-request audit both heads solved 18/18 scored items at each length. The 48 behavior responses remain unrated. Neither experiment measured the oMLX bridge.
+
+## Reproduce the short-prompt run
+
+This was a separate warm-engine test on the 36 GB M4 Max, not part of the 312-request screen. The exact [English fixture](lab/shortlist_cases.py) is `SAMPLES[0][1]`:
+
+> Write a detailed, 900-word essay about a day on a ferry in a northern harbor. Start with the sound of the engine, follow one passenger and end at dusk.
+
+In a separate clean checkout, run `git apply local/measured.patch` **once**, then `bash local/shortlist.sh setup` from the repository root. Setup downloads the research inputs, builds the adapters and runs verification including inference. Stop other model work first. Run the following from that same directory. It preserves the original model order and writes counters, not answers, to a new file. It will not overwrite an existing journal.
+
+```bash
+caffeinate -i bash -ec '
+  for name in ${!LAMQ_@}; do unset "$name"; done
+  export LAMQ_GLOBAL_KV=fp16 LAMQ_SHARED_LOOP_KV=0
+  export PYTHONPATH="$PWD/work/dspark-runtime:$PWD/lab"
+  export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false
+  exec .venv/bin/python -u -
+' <<'PY'
+import fcntl, gc, json, statistics, time
+
+lock = open("work/project.lock", "a")
+fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+from long_runtime import Metal
+from shortlist_cases import SAMPLES
+from native import tokenize
+import mlx.core as mx
+
+with open("results/local/short-decode.jsonl", "x") as journal:
+    for mode in ("stock", "q6", "q8", "v21"):
+        eng = Metal(mode)
+        drafter = eng.drafter
+        ids = tokenize(eng.eng.t, SAMPLES[0][1], "low")
+        assert len(ids) == 53 and drafter is not None
+        data = {False: [], True: []}
+        for i, seed in enumerate((220, 41, 43, 47)):
+            for draft in ((False, True) if i % 2 == 0 else (True, False)):
+                eng.drafter = drafter if draft else None
+                eng.before()
+                start = time.perf_counter()
+                out, stats = eng.run(ids, 128 if i else 32, seed)
+                wall = time.perf_counter() - start
+                row = dict(mode=mode, seed=seed, warmup=not i, prompt_tokens=len(ids),
+                           generated=len(out), elapsed_s=wall, **stats)
+                print(json.dumps(row), file=journal, flush=True)
+                if i:
+                    data[draft].append(row)
+        for draft, rows in data.items():
+            if not all(r["generated"] == 128 for r in rows):
+                raise ValueError("Short output: not a matched 128-token comparison")
+            print(mode, "dspark" if draft else "serial",
+                  "median seconds", round(statistics.median(r["elapsed_s"] for r in rows), 2),
+                  "median tokens/s", statistics.median(r["engine_tps"] for r in rows))
+        eng.close()
+        del eng, drafter
+        gc.collect()
+        mx.clear_cache()
+PY
+```
+
+Read the two `q6` lines. Each model stayed loaded for both arms. Seed 220 warmed serial then default adaptive DSpark for 32 tokens each; exclude both. At seeds 41, 43 and 47 the first arm was DSpark, serial and DSpark respectively. Both arms used low effort, temperature 0.6, top-p 1, no top-k filter and fresh FP16 caches with no prompt reuse. Serial bypassed the resident drafter.
+
+Wall time covers [Metal.run](lab/long_runtime.py) from prepared IDs through prefill, generation and synchronization, excluding loading, tokenization and `before()`. Decode speed is the runtime’s `engine_tps`: 127 tokens after the first divided by decode seconds, including reasoning. Take separate medians of the three wall times and three rates per arm, not a rate derived from median wall time.

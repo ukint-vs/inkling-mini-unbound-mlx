@@ -1,3 +1,34 @@
+--- a/model/README.md
++++ b/model/README.md
+@@ -10,11 +10,11 @@
+ - experimental
+ ---
+ 
+-# Inkling 2 Mini Unbound · intermediate Prime Q8 build
++# Inkling 2 Mini with compact Unbound adapters
+ 
+ This is an experimental **text-only adapter** for one pinned LookAtMyQuant base. It combines NoKeep’s v2.1 rank-64 attention adapter with its v3.1 Prime updates. It approximates Unbound on an independently compressed base. Treat instruction following, refusal behavior, accuracy, speed and looping as evaluation questions.
+ 
+-## What the local Q8 build contains
++## What the download contains
+ 
+ One safetensors file stores 264 attention pairs and the factors for 72 expert projections across 24 physical layers. The shared and attention factors use FP16. Each private expert matrix uses 8-bit affine groups of 32 along rank. The 128 experts share the gate and up input projection and the down output projection. Router decisions still come from the base model.
+ 
+@@ -22,7 +22,7 @@
+ 
+ ## Local use
+ 
+-The companion’s `bash inkling.sh build` creates this intermediate adapter in `work/candidate`. The Q6 build reuses its FP16 factors but quantizes the private factors directly from FP32, not from Q8. This directory is not the distributed Q6 adapter. For inference, use the [pinned Q6 installation](https://github.com/ukint-vs/inkling-mini-unbound-mlx/releases/tag/v3.1-prime-q6-docs), not the Q8 directory or its manifest.
++Use the companion source with the matching runtime patch. Pin the runtime commit and the exact base revision in recipe.json. Fetch the text base, verify the manifest and load the adapter via the companion compact loader. No remote Python code or vision file is required. Check your copy against the SHA-256 values from the release channel.
+ 
+ Intended for single-stream Apple Silicon evaluation with the resident base and static routing. Do not infer that an answer is reliable from its confident wording. This derivative can produce offensive or unsuitable material. Evaluate on the tasks relevant to your deployment.
+ 
+@@ -37,4 +37,4 @@
+ 
+ ## Evaluation status
+ 
+-The [M4 Max comparison](https://github.com/ukint-vs/inkling-mini-unbound-mlx/blob/v3.1-prime-q6-docs/RESULTS.md) used Q8 as a precision reference. Matching scores on those tasks do not establish equivalent quality. For the original build sizes, [restore the measured metadata](https://github.com/ukint-vs/inkling-mini-unbound-mlx/tree/v3.1-prime-q6-docs#reproduce-the-comparisons) before building.
++Draft candidate. No general capability, behavior or Apple throughput claims have been established. Before public release replace this paragraph with the companion code URL and revision, exact load command, measured size, hardware, matched evaluation results, failures and limitations.
 --- a/lab/inkling.py
 +++ b/lab/inkling.py
 @@ -2,7 +2,6 @@
