@@ -1,0 +1,86 @@
+{
+  "archive": "3d8b3245a843a0d92853059997762f264a150df40628ba1fef7ee4ff343b5fbb",
+  "items": {
+    "ab-0": {
+      "32768": {
+        "positions": [],
+        "sha256": "0892d4bf6e05451b34901504e87ba1e8189be162c0d157250aa9c37d3c54a8a9"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "d019a0f17c6226e04993f29d20d90bfe86b6c0f8622a727ab73eda887aa562d3"
+      }
+    },
+    "ab-1": {
+      "32768": {
+        "positions": [],
+        "sha256": "7a4adf2b6d4bc489cc9859856bc2c6894ce75a5afd0a01a9e8880897e73d69a3"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "ce9d5cb3e520a5d330408be2f80e93871f10aa2865692ec14c9f57f7c90b7fe1"
+      }
+    },
+    "ab-2": {
+      "32768": {
+        "positions": [],
+        "sha256": "cb1070c163f6e7b5b58fdbe320f1600173915c07b8a94a3e2463db0702b5d2ec"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "654a01134ecdf3b5f83c1b2db86da4b65f574d1d5ee75755653d460ee0214a7f"
+      }
+    },
+    "ab-3": {
+      "32768": {
+        "positions": [],
+        "sha256": "b14cd93232ce03928cf8be989feeea7bfd165a6bbdbc54ccd8c85e2c02b71f55"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "658f3f4f223771c626fe8dd7df80de7d30011c6becaa83b3aab7f5dd4ac795ed"
+      }
+    },
+    "ab-4": {
+      "32768": {
+        "positions": [],
+        "sha256": "39b4458be75f9c8d69d966c6262933ef5d4098f7609c9f7b990e18bfc6002d0f"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "a9e27fed1e070091d6e0ded8457502affb300c1e90a5189977a85e16c59b92eb"
+      }
+    },
+    "ab-5": {
+      "32768": {
+        "positions": [],
+        "sha256": "045c86d383ae7d25033782129eedc36fb1ee5dd919d50733eea30dc842176939"
+      },
+      "65536": {
+        "positions": [],
+        "sha256": "32e16ac1a5fb44b26a3cd9afb3026894a72c38530c2385ecfc2c71968fd6a440"
+      }
+    }
+  },
+  "prompts": "266a78668576a437a97c6d5482443a6c0cb2019bad06c2cf53e736f783991745",
+  "table": {
+    "active": 200058,
+    "arms": {
+      "default": {
+        "vocab_sha256": "ad01c800cbb8175c6fe79f05696ad03f6ec82f1f8fbc1674c2de6100b6fe2fa2",
+        "width": 125037
+      },
+      "empirical": {
+        "vocab_sha256": "cc851e14c31c7d86d73ec37ca334e651004d9fee1ca4118ec4a4a7b09aa09736",
+        "width": 32768
+      },
+      "prefix": {
+        "vocab_sha256": "10ad1ef88bc6da2f927394ab20b5e161c046d67b6f4cc061926dc8f39e4fa63e",
+        "width": 32768
+      }
+    },
+    "embedded_ids_sha256": "bf996b8cbe5fbe7d5dc4e5de9a8e28e36520e7b1cdfe4e9f7ff2b743a0f3ea50",
+    "outside_default": 587,
+    "outside_prefix": 17731
+  }
+}

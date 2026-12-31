@@ -1,0 +1,37 @@
+{
+  "arc": {
+    "bytes": 203808,
+    "filename": "ARC-Challenge/test-00000-of-00001.parquet",
+    "repo": "allenai/ai2_arc",
+    "revision": "210d026faf9955653af8916fad021475a3f00453",
+    "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9"
+  },
+  "en": {
+    "bytes": 836071,
+    "filename": "data/eng_Latn.jsonl",
+    "repo": "facebook/belebele",
+    "revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+    "sha256": "15af884c2b5994fdc71199e79d553a1864b08ce1b31894aa87f6be925a064a31"
+  },
+  "gsm": {
+    "bytes": 419088,
+    "filename": "main/test-00000-of-00001.parquet",
+    "repo": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59"
+  },
+  "logic": {
+    "bytes": 32081,
+    "filename": "logical_deduction_five_objects/test-00000-of-00001.parquet",
+    "repo": "lukaemon/bbh",
+    "revision": "982bb89fd79532a8ac676a61fc42eb1aeec63f99",
+    "sha256": "413dd1a9abdaeffa6ec7869c21914050f0604adec94048c60071b80889189a8e"
+  },
+  "ru": {
+    "bytes": 3574715,
+    "filename": "data/rus_Cyrl.jsonl",
+    "repo": "facebook/belebele",
+    "revision": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+    "sha256": "e8b81853605b97e993af07a34ad2c0a48ccd8dab80956b0650a161e8fea00de5"
+  }
+}

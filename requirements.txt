@@ -1,0 +1,12 @@
+# CPython 3.12 arm64. Direct pins tested with the matching MLX CPU API.
+mlx==0.33.0
+mlx-metal==0.33.0 ; platform_system == "Darwin" and platform_machine == "arm64"
+mlx-lm==0.32.2
+transformers==5.27.1
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.8.0
+numpy==2.3.5
+pytest==9.2.0
+pyarrow==25.0.1
+psutil==7.2.2

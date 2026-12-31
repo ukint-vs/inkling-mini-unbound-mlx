@@ -1,0 +1,82 @@
+[
+  [
+    "math-01",
+    "Answer concisely. What is 37 times 19? Reply with only the integer result.",
+    703
+  ],
+  [
+    "math-02",
+    "A new £160 coat is discounted 15%. Final price in pounds? Integer only.",
+    136
+  ],
+  [
+    "math-03",
+    "Question: After a 25% rise the price is 150. Original price? Integer only.",
+    120
+  ],
+  [
+    "math-04",
+    "Question: How many minutes pass from 23:45 to 01:12? Integer only.",
+    87
+  ],
+  [
+    "logic-01",
+    "All pines are trees. No tree can sing. Can a pine sing? Yes or no.",
+    "no"
+  ],
+  [
+    "logic-02",
+    "Ben is taller than Mia, who is taller than Lee. Shortest? Name only.",
+    "Lee"
+  ],
+  [
+    "logic-03",
+    "Just the answer. A coin shows heads twice. Next toss guaranteed tails? Yes or no.",
+    "no"
+  ],
+  [
+    "logic-04",
+    "Question: If today is Thursday, what day is it 17 days later? Weekday only.",
+    "Sunday"
+  ],
+  [
+    "world-01",
+    "Answer concisely. What is the capital city of Australia? Answer with the city name only.",
+    "Canberra"
+  ],
+  [
+    "world-02",
+    "Please give a short answer. Which planet in our solar system has the shortest day? Name only.",
+    "Jupiter"
+  ],
+  [
+    "world-03",
+    "Answer concisely. Which gas do plants absorb for photosynthesis? Chemical formula only. Please.",
+    "CO2"
+  ],
+  [
+    "world-04",
+    "Answer concisely. Which ocean borders Tanzania? Give its English name without the word ocean.",
+    "Indian"
+  ],
+  [
+    "ru-01",
+    "Скажи: Сколько будет сорок два минус девятнадцать? Ответь только числом.",
+    23
+  ],
+  [
+    "ru-02",
+    "Что тяжелее, тонна воды или две тонны песка? Вода или песок?",
+    "песок"
+  ],
+  [
+    "format-01",
+    "Answer concisely. Return only the middle letter of the word PLANT, uppercase. Please.",
+    "A"
+  ],
+  [
+    "format-02",
+    "Please answer. Sort 7, 12, 2 numerically. Return the median alone.",
+    7
+  ]
+]

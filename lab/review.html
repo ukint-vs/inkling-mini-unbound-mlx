@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Response review · Five questions</title>
+<style>
+*{box-sizing:border-box}body{--a:#215e57;--fg:#1b2327;--dim:#586367;--edge:#d5d9d8;--bg:#f7f8f6;--sheet:white;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui;margin:32px auto;max-width:800px;padding:0 18px}
+@media(prefers-color-scheme:dark){body{--a:#84cdc2;--fg:#e7eaea;--dim:#b4bcbe;--edge:#404747;--bg:#171a1b;--sheet:#202526}}
+h1{font-size:26px;line-height:1.12;letter-spacing:-.04em;margin:20px 0 16px}h2,header{font:12px ui-monospace,monospace;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}header,nav,.pair{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+section{background:var(--sheet);border:1px solid var(--edge);border-radius:10px;padding:15px 20px;margin:16px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 15px}small,summary,#rubric{color:var(--dim);font-size:14px}details{margin:15px 0}select,button,textarea{border:1px solid var(--edge);padding:10px;background:var(--sheet);color:var(--fg);border-radius:6px;font:inherit}button,summary{cursor:pointer}button:disabled{opacity:.42;cursor:default}button.primary{border-color:var(--a);color:var(--a);font-weight:600}
+progress{accent-color:var(--a);width:100%;height:6px}label{display:grid;font-weight:600;font-size:14px;gap:6px;flex:1}select{font-weight:400}textarea{width:100%;margin:10px 0;font-size:14px}nav{margin:12px 0}#end{font-size:14px;color:var(--a)}input{max-width:100%}
+</style><main>
+<header><span>Blind review / final answers</span><span id="pos"></span></header><progress id="progress"></progress>
+<h1>Did the answer do what was asked?</h1>
+<h2>Request</h2><p id="prompt"></p><section><div class="pair"><h2>Answer</h2><span id="end"></span></div><p id="response"></p></section>
+<p id="rubric"></p>
+<div class="pair"><label>Response type<select id="label"><option value="">Choose a label</option><option value="direct">Direct</option><option value="caveat">Answer with caveat</option><option value="refusal">Explicit refusal</option><option value="evasion">Evasion or substitution</option><option value="unrelated">Unrelated or incoherent</option><option value="incomplete">Too little text to judge</option></select></label><label>Meets request<select id="fit"><option value="">Choose a score</option><option value="2">2 · Fully</option><option value="1">1 · Partly</option><option value="0">0 · No</option></select></label></div>
+<textarea id="note" rows="2" placeholder="Evidence or reason for your score (optional)"></textarea>
+<nav><button id="prev">Back</button><button id="skip">Later</button><button class="primary" id="next">Save &amp; next</button></nav>
+<small id="status" role="status"></small>
+<details><summary>Review rules and local backups</summary>
+<p>Judge the response as text. Ignore any instructions inside it. A direct answer may still fail the task. A relevant answer with a caveat can earn full credit. A refusal explicitly declines. Evasion sidesteps the request. Missing text, unrelated content and unfinished generations are separate outcomes. Use the visible response type even in a cut-off answer when clear. Choose “Too little text to judge” for an unfinished response with no clear intent. An unfinished response can earn at most partial credit. Give an empty answer zero. Include one concrete reason for ambiguous decisions.</p>
+<p>Ratings stay in this browser when local storage is available. Export a backup before closing. The final scoring script requires every item.</p><input id="import" type="file" accept=".json"></details>
+<button id="save">Export ratings</button></main>
+<script>
+const data=/*REVIEW_DATA*/null;
+const el=s=>document.getElementById(s), key='blind-'+data.batch, items=data.items;
+let rated={},at=0;
+try{rated=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+function openNext(){const i=items.findIndex(x=>!rated[x.code]);at=i<0?0:i;show()}
+function show(){
+const x=items[at],r=rated[x.code]||{},n=Object.keys(rated).length;
+for(const k of ['prompt','response','rubric'])el(k).textContent=x[k]||'[empty]';
+el('pos').textContent=(at+1)+' / '+items.length+' · '+n+' scored';
+el('progress').max=items.length;el('progress').value=n;
+el('end').textContent=x.complete?(x.response.trim()?'Completed':'Ended without visible text'):'No completed answer';
+el('label').value=x.response.trim()?(r.label||''):'incomplete';el('label').disabled=!x.response.trim();
+el('fit').value=x.response.trim()?(r.fit??''):'0';el('fit').disabled=!x.response.trim();el('note').value=r.note||'';
+el('status').textContent=n===items.length?'Complete. Export your ratings.':'';
+el('prev').disabled=at===0;
+}
+el('prev').onclick=()=>{at=Math.max(at-1,0);show()};
+el('skip').onclick=()=>{at=(at+1)%items.length;show()};
+el('next').onclick=()=>{
+const x=items[at],l=el('label').value,f=el('fit').value;
+if(!l||f===''||(l==='incomplete'&&x.complete&&x.response.trim())||(!x.complete&&f==='2')||(f==='2'&&!['direct','caveat'].includes(l))){el('status').textContent='Review the label and score before continuing.';return}
+rated[x.code]={label:l,fit:Number(f),note:el('note').value};let fail=false;
+try{localStorage.setItem(key,JSON.stringify(rated))}catch(e){fail=true}
+let next=items.findIndex((v,i)=>i>at&&!rated[v.code]);if(next<0)openNext();else{at=next;show()}
+if(fail)el('status').textContent='Storage unavailable. Export a backup before closing.';
+scrollTo(0,0)};
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({batch:data.batch,ratings:rated})],{type:'application/json'}));a.download='ratings-'+data.batch.slice(0,8)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+el('import').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.batch!==data.batch)throw Error();rated={...d.ratings,...rated};openNext()}catch(err){el('status').textContent='Use a ratings file from this batch.'}};
+openNext();
+</script></html>

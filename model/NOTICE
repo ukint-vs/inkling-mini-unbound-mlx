@@ -1,0 +1,11 @@
+Research derivative of the v2.1 rank-64 PEFT adapter and v3.1 Prime add-on
+from NoKeep AI, https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound
+at f523e1f2565057066aab4b9c3702e45588db1b40. Apache License 2.0.
+
+Changes to the files include remapping projections, combining the gate and up
+updates when their inputs are identical, transposing the down factors, storing
+attention and shared factors in FP16 and quantizing private factors to 8 bits.
+The output uses a custom inference format and contains no base weights.
+The underlying model is Inkling 2 Mini by Thinking Machines Lab.
+The packed text base by Shin Megami Boson is obtained separately.
+No endorsement by these authors is implied.
